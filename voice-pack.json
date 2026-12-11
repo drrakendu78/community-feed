@@ -116,6 +116,22 @@
     "success_message": "Retour au vol plan, porteur.|Les tuyères se réalignent.|Fin du vertical.|VTOL coupé, porteur.|Vol horizontal rétabli.|L'horizon nous reprend, porteur."
   },
   {
+    "action": "v_transform_cycle",
+    "enabled": true,
+    "key_to_press": "lalt++k",
+    "order_string": "replie les ailes|replier les ailes|ferme les ailes|rentre les ailes|range les ailes|plie les ailes",
+    "sounds": [],
+    "success_message": "Les ailes se replient, porteur.|Ailes repliées.|Je replie les ailes.|On se fait plus petits, porteur."
+  },
+  {
+    "action": "v_transform_cycle",
+    "enabled": true,
+    "key_to_press": "lalt++k",
+    "order_string": "déploie les ailes|déplie les ailes|ouvre les ailes|sors les ailes|étends les ailes|déployer les ailes",
+    "sounds": [],
+    "success_message": "Les ailes se déploient, porteur.|Ailes déployées.|Envergure retrouvée.|Je déplie les ailes, porteur."
+  },
+  {
     "action": "v_ifcs_vector_decoupling_toggle",
     "enabled": true,
     "key_to_press": "c",
