@@ -92,6 +92,22 @@
   },
   {
     "enabled": true,
+    "key_to_press": "lalt++k",
+    "order_string": "fold the wings|fold wings|retract the wings|close the wings|tuck the wings in|wings in",
+    "sounds": [],
+    "success_message": "Wings folding, bearer.|Wings folded.|Folding the wings.|Making ourselves smaller, bearer.",
+    "action": "v_transform_cycle"
+  },
+  {
+    "enabled": true,
+    "key_to_press": "lalt++k",
+    "order_string": "deploy the wings|unfold the wings|unfold wings|open the wings|extend the wings|wings out",
+    "sounds": [],
+    "success_message": "Wings deploying, bearer.|Wings out.|Full wingspan again.|Unfolding the wings, bearer.",
+    "action": "v_transform_cycle"
+  },
+  {
+    "enabled": true,
     "key_to_press": "c",
     "order_string": "decouple|decoupled|go decoupled|decoupled mode|free flight|uncouple|drift mode",
     "sounds": [],
