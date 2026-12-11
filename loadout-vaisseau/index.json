@@ -4,13 +4,13 @@
   {
    "version": "4.10.3-LIVE.13220821",
    "changelist": 13220821,
-   "fichier": "loadout-vaisseau.13220821.261350118e52.zip",
-   "sha256": "261350118e52450f49352ea433a6dee996bfe4dc4718a267531e0591333a0823",
-   "octets": 1680245,
-   "donnees": "0f8b52207be883f4344aed1953548cd790b01f0ad16d6ef293a51c947f6c807a",
+   "fichier": "loadout-vaisseau.13220821.93ea0f970d2f.zip",
+   "sha256": "93ea0f970d2f7bccbabf7196b91d611b72817bf5204761209e73b5dbf699016e",
+   "octets": 1680240,
+   "donnees": "3ae52f2f46d8478e30bed04d29be5ca63a5fc18e9fe9baf314c14ab641adaa65",
    "vaisseaux": 282,
-   "prix": "2026-12-10T22:37:00.304Z",
-   "publie": "2026-12-10T22:36:55.282Z"
+   "prix": "2026-12-11T18:44:09.810Z",
+   "publie": "2026-12-11T18:44:05.344Z"
   },
   {
    "version": "4.10.3-LIVE.13165946",
