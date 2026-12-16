@@ -1,9 +1,9 @@
 {
  "schema": "stelliverse-vaisseaux/1",
  "source": "https://robertsspaceindustries.com/ship-matrix/index",
- "genere": "2026-11-24T02:55:59.587Z",
- "empreinte": "994af19775dac0b8e3b539cc469253b8c4eddd6f3c8506f881bf8cefdf6c55dc",
- "nombre": 258,
+ "genere": "2026-12-16T23:06:00.936Z",
+ "empreinte": "92d764b25bb842ec7cc885959544584e249c9e22dcf7fb623b684807fc3ff48e",
+ "nombre": 259,
  "vaisseaux": [
   {
    "name": "100i",
@@ -3112,6 +3112,27 @@
    "concept": false,
    "rsiId": 22,
    "url": "/pledge/ships/origin-m50/M50"
+  },
+  {
+   "name": "M60",
+   "maker": "ORIG",
+   "focus": "Interceptor",
+   "type": "Combat",
+   "size": "Small",
+   "img": "https://media.robertsspaceindustries.com/bal39iwib2rzn/store_small.jpg",
+   "length": 11.5,
+   "width": 11,
+   "height": 3.5,
+   "mass": 9394,
+   "cargo": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "scm": 280,
+   "boost": 1575,
+   "ground": false,
+   "concept": true,
+   "rsiId": 331,
+   "url": "/pledge/ships/m60/M60"
   },
   {
    "name": "M80",
