@@ -3,7 +3,9 @@
 # (source : Stelliverse-beta/scripts/vaisseaux-feed/).
 #
 # Garde-fous : aucune action tierce (pas même actions/checkout : le script est lu au commit exact du flux) ; le jeton
-# du dépôt n'a que le droit d'écrire ce dépôt ; rien n'est publié si la liste est suspecte ou inchangée.
+# du dépôt n'a que le droit d'écrire ce dépôt et de lire ses propres passes ; rien n'est publié si la liste est suspecte
+# ou inchangée. RSI qui refuse ou ne répond pas : la passe finit sans erreur, avec un avertissement, et l'étape témoin
+# « Liste lue chez RSI » ne tourne pas ; la passe échoue si la liste n'a pas été lue depuis 3 jours (voir le script).
 name: vaisseaux
 
 # Deux passes par jour, pas chaque heure : RSI publie ses vaisseaux vers 16 h UTC (l'IAE 2956 ouvre chaque journée de
@@ -16,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # les passes d'avant : la date de la dernière liste vraiment lue chez RSI
 
 concurrency:
   group: vaisseaux
@@ -27,8 +30,13 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Liste officielle RSI vers vaisseaux/vaisseaux.json
+        id: liste
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/.github/scripts/vaisseaux.mjs" -o "$RUNNER_TEMP/vaisseaux.mjs"
           node "$RUNNER_TEMP/vaisseaux.mjs" --github
+      # Témoin : ne tourne que si la liste a vraiment été lue chez RSI (le script s'y fie pour dater la dernière lecture).
+      - name: Liste lue chez RSI
+        if: steps.liste.outputs.etat == 'ok'
+        run: echo "liste lue chez RSI"
