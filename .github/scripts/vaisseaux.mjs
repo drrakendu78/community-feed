@@ -8,6 +8,11 @@
 // Tourne seul dans le dépôt du flux, deux fois par jour (.github/workflows/vaisseaux.yml) : il ne publie que si la liste a
 // changé, et jamais une liste suspecte (moins de 150 vaisseaux, une page qui n'est pas du JSON…).
 //
+// RSI refuse parfois la machine de GitHub (page anti-robots, HTTP 403 : 15/12 et 17/12/2026) ou ne répond pas : la passe
+// finit alors SANS erreur, avec un avertissement, et rien n'est publié (la liste en ligne reste la dernière bonne ; la
+// passe suivante réessaie). Elle échoue seulement si la liste n'a pas été lue chez RSI depuis 3 jours : une vraie panne
+// doit se voir. Aucun contournement de leur protection (même demande, même identité).
+//
 //   node generer.mjs [--sortie <fichier>]   en local : écrit le fichier (par défaut ./vaisseaux.json), rien d'autre
 //   node generer.mjs --github                dans GitHub Actions : met à jour vaisseaux/vaisseaux.json par l'API GitHub
 //                                            (GITHUB_TOKEN, GITHUB_REPOSITORY), puis vide le cache de jsDelivr
@@ -28,11 +33,21 @@ const AGENT = 'Mozilla/5.0 (compatible; community-feed vaisseaux)';
 const args = process.argv.slice(2);
 const val = (nom, defaut) => { const i = args.indexOf(nom); return i >= 0 && args[i + 1] ? args[i + 1] : defaut; };
 
+/** RSI refuse (anti-robots, surcharge) ou ne répond pas : pas une erreur du flux, la passe suivante réessaie. */
+class RsiIndisponible extends Error {}
+const REFUS = new Set([403, 429, 500, 502, 503, 504]);
+const DELAI_PANNE = 3 * 24 * 3600e3; // 3 jours sans liste lue chez RSI : une vraie panne, la passe échoue
+const ETAPE_TEMOIN = 'Liste lue chez RSI'; // l'étape du workflow qui ne tourne que si la liste a été lue
+
 async function lireJson(url, options = {}) {
-  const r = await fetch(url, { ...options, headers: { 'User-Agent': AGENT, Accept: 'application/json', ...(options.headers || {}) }, signal: AbortSignal.timeout(60_000) });
-  const texte = await r.text();
-  if (!r.ok) throw new Error(`${url} : HTTP ${r.status} ${texte.slice(0, 200)}`);
-  try { return JSON.parse(texte); } catch { throw new Error(`${url} : la réponse n'est pas du JSON (${texte.slice(0, 120).replace(/\s+/g, ' ')})`); }
+  let r, texte;
+  try {
+    r = await fetch(url, { ...options, headers: { 'User-Agent': AGENT, Accept: 'application/json', ...(options.headers || {}) }, signal: AbortSignal.timeout(60_000) });
+    texte = await r.text();
+  } catch (e) { throw new RsiIndisponible(`${url} : injoignable (${e?.name === 'TimeoutError' ? 'délai dépassé' : String(e?.message || e)})`); }
+  if (!r.ok) { const m = `${url} : HTTP ${r.status} ${texte.slice(0, 200)}`; throw REFUS.has(r.status) ? new RsiIndisponible(m) : new Error(m); }
+  // une page (anti-robots, maintenance) au lieu de la liste, même avec un code 200 : RSI refuse, pas une erreur du flux
+  try { return JSON.parse(texte); } catch { throw new RsiIndisponible(`${url} : la réponse n'est pas du JSON (${texte.slice(0, 120).replace(/\s+/g, ' ')})`); }
 }
 
 const texte = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -113,9 +128,44 @@ async function github(contenu) {
   return false;
 }
 
+/** La dernière passe où la liste a VRAIMENT été lue chez RSI (son étape témoin a tourné ; une passe d'avant ce témoin qui
+ *  a réussi l'avait lue aussi). → { date (null si aucune), vues (passes réussies examinées) }. Le jeton a « actions: read ». */
+async function derniereLecture() {
+  const depot = process.env.GITHUB_REPOSITORY, ici = String(process.env.GITHUB_RUN_ID || '');
+  const h = { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28', Accept: 'application/vnd.github+json', 'User-Agent': AGENT };
+  const r = await fetch(`https://api.github.com/repos/${depot}/actions/workflows/vaisseaux.yml/runs?status=success&per_page=20`, { headers: h, signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error(`passes de la tâche : HTTP ${r.status}`);
+  let vues = 0;
+  for (const run of (await r.json()).workflow_runs || []) {
+    if (String(run.id) === ici) continue;
+    vues++;
+    const j = await fetch(`https://api.github.com/repos/${depot}/actions/runs/${run.id}/jobs`, { headers: h, signal: AbortSignal.timeout(20_000) });
+    if (!j.ok) throw new Error(`étapes de la passe ${run.id} : HTTP ${j.status}`);
+    const temoin = ((await j.json()).jobs || []).flatMap((x) => x.steps || []).find((s) => s.name === ETAPE_TEMOIN);
+    if (!temoin || temoin.conclusion === 'success') return { date: new Date(run.created_at), vues };
+  }
+  return { date: null, vues };
+}
+
+/** Une valeur pour les étapes suivantes du workflow (`steps.liste.outputs.<cle>`). */
+const sortieEtape = (cle, valeur) => { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${cle}=${valeur}\n`); };
+
 async function principal() {
-  const contenu = await liste();
+  let contenu;
+  try {
+    contenu = await liste();
+  } catch (e) {
+    if (!(e instanceof RsiIndisponible) || !args.includes('--github')) throw e;
+    let lu = null;
+    try { lu = await derniereLecture(); } catch (x) { console.log(`::warning title=Dernière lecture inconnue::${String(x.message).slice(0, 160)}`); }
+    if (lu && lu.date && Date.now() - lu.date.getTime() > DELAI_PANNE) throw new Error(`RSI ne donne plus la liste depuis le ${lu.date.toISOString().slice(0, 16).replace('T', ' ')} UTC (plus de 3 jours) — ${e.message}`);
+    if (lu && !lu.date && lu.vues >= 6) throw new Error(`RSI n'a donné la liste à aucune des ${lu.vues} dernières passes — ${e.message}`);
+    console.log(`::warning title=RSI indisponible::${e.message.replace(/\s+/g, ' ').slice(0, 170)} — rien de changé, la passe suivante réessaie${lu && lu.date ? ` (liste lue pour la dernière fois le ${lu.date.toISOString().slice(0, 16).replace('T', ' ')} UTC)` : ''}`);
+    sortieEtape('etat', 'rsi');
+    return;
+  }
   if (args.includes('--github')) {
+    sortieEtape('etat', 'ok');
     if (await github(contenu)) {
       // jsDelivr garde @main en cache plusieurs heures : on le vide pour que les joueurs l'aient tout de suite
       const purge = `https://purge.jsdelivr.net/gh/${process.env.GITHUB_REPOSITORY}@main/${CHEMIN_FLUX}`;
