@@ -2,6 +2,17 @@
  "schema": "stelliverse-loadout-feed/1",
  "jeux": [
   {
+   "version": "5.0.0-LIVE.13468618",
+   "changelist": 13468618,
+   "fichier": "loadout-vaisseau.13468618.e60bb3051b4f.zip",
+   "sha256": "e60bb3051b4f02abfb6f1391ea8808940643db54a4636ef91c5b47095ec77a15",
+   "octets": 1724142,
+   "donnees": "05cba00ce242405d29f3d24585ee7f9d474354612dd4e9fb9884a5b7dc2bf9e7",
+   "vaisseaux": 290,
+   "prix": "2026-12-19T19:10:45.607Z",
+   "publie": "2026-12-19T19:11:44.221Z"
+  },
+  {
    "version": "4.10.3-LIVE.13220821",
    "changelist": 13220821,
    "fichier": "loadout-vaisseau.13220821.60f51ad33072.zip",
@@ -11,17 +22,6 @@
    "vaisseaux": 282,
    "prix": "2026-12-19T17:25:21.151Z",
    "publie": "2026-12-19T17:25:16.570Z"
-  },
-  {
-   "version": "4.10.3-LIVE.13165946",
-   "changelist": 13165946,
-   "fichier": "loadout-vaisseau.13165946.95abf8a382ce.zip",
-   "sha256": "95abf8a382ceb18c69dae912692b3ee1be81af43d938267d0d02a6858b4d265b",
-   "octets": 1637665,
-   "donnees": "0d9e5dea1e1ac3040c06dc55cecb79e9db644b425fe03c3e2cdb81a21f42ea2a",
-   "vaisseaux": 273,
-   "prix": "2026-12-09T05:49:53.102Z",
-   "publie": "2026-12-09T05:49:48.313Z"
   }
  ]
 }
